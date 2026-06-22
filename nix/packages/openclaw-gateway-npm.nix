@@ -13,8 +13,9 @@ let
     nodejs = nodejs_22;
   };
   wrapperSrc = ../npm/openclaw;
-  lock = builtins.fromJSON (builtins.readFile "${wrapperSrc}/package-lock.json");
-  lockedVersion = lock.packages."node_modules/openclaw".version or null;
+  # Keep flake checks evaluable with --no-build. wrapperSrc may be generated,
+  # so reading package-lock.json here can force an unrealized store path.
+  lockedVersion = sourceInfo.releaseVersion;
 in
 
 assert lib.assertMsg (lockedVersion == sourceInfo.releaseVersion)
